@@ -1,0 +1,63 @@
+---
+# Membership is by ROLE (what a node can have done to it) and by OS (how to
+# connect). A host can be in several role groups. ansible_host + per-device
+# data live in host_vars/<host>.yml.
+#
+# ROLE GROUPS (also used as the default target of each functional playbook):
+#   provider     - gets the IGP + MPLS LDP underlay (P and PE-AGG are all "P routers")
+#   rr           - gets the BGP EVPN Route-Reflector config
+#   access       - U-PEs: underlay + BGP EVPN session to the RR
+#   multihomed   - U-PEs that attach a CE on a shared (all-active) Ethernet Segment
+#   singlehomed  - U-PEs that attach a CE on their own (no ESI)
+#
+# OS GROUPS (drive connection + cliconf): ios_xr / ios_xe
+
+all:
+  children:
+
+    provider:
+      hosts:
+        P: {}
+        PE-AGG-A: {}
+        PE-AGG-B: {}
+
+    rr:
+      hosts:
+        P: {}
+
+    access:
+      hosts:
+        U-PE-A: {}
+        U-PE-B: {}
+
+    multihomed:
+      hosts:
+        U-PE-A: {}
+        U-PE-B: {}
+
+    singlehomed:
+      hosts: {}
+
+    ios_xr:
+      vars:
+        ansible_connection: network_cli
+        ansible_network_os: cisco.iosxr.iosxr
+        ansible_user: intelcom
+        ansible_password: intelcom
+        ansible_command_timeout: 120
+        ansible_ssh_common_args: "-o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa"
+      hosts:
+        P: {}
+        PE-AGG-A: {}
+        PE-AGG-B: {}
+
+    ios_xe:
+      vars:
+        ansible_connection: network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_user: intelcom
+        ansible_password: intelcom
+        ansible_command_timeout: 120
+      hosts:
+        U-PE-A: {}
+        U-PE-B: {}
